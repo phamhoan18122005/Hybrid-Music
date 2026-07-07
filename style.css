@@ -1,0 +1,828 @@
+/* --- CẤU HÌNH CƠ BẢN --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body, html {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background-color: #000;
+}
+
+/* --- BACKGROUND & FOCUS MODE --- */
+.background-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.bg-img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.3;
+}
+
+.focus-container {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    text-align: center;
+}
+
+.big-clock {
+    font-size: 160px;
+    font-weight: bold;
+    color: #fff;
+    line-height: 1;
+    text-shadow: 0 0 30px rgba(255, 255, 255, 0.8);
+    user-select: none;
+}
+
+.date-text {
+    font-size: 24px;
+    color: #ddd;
+    font-weight: 300;
+    margin: 15px 0;
+}
+
+.focus-song {
+    font-size: 20px;
+    color: #ff6b00;
+    font-weight: 600;
+    opacity: 0.9;
+    text-shadow: 0 0 15px rgba(255, 107, 0, 0.4);
+    max-width: 800px;
+}
+
+/* --- UI LAYER (GIAO DIỆN CHÍNH) --- */
+.ui-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    display: grid;
+    grid-template-rows: 60px 1fr 90px;
+    grid-template-columns: 240px 1fr;
+    grid-template-areas: "header header" "sidebar main" "footer footer";
+    transition: opacity 0.5s, visibility 0.5s;
+    opacity: 1;
+    visibility: visible;
+    background-color: rgba(0, 0, 0, 0.9);
+}
+
+.ui-layer.hide-ui {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* --- HEADER --- */
+.header {
+    grid-area: header;
+    background-color: #111;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    border-bottom: 1px solid #333;
+    color: white;
+}
+/* 1. Khung chứa Logo và Tên */
+.brand-logo-container {
+    display: flex;             /* Xếp ngang hàng */
+    align-items: center;       /* Căn giữa theo chiều dọc */
+    gap: 15px;                 /* Khoảng cách giữa Logo và Chữ */
+    padding: 15px 20px;        /* Căn lề cho thoáng */
+    cursor: pointer;           /* Chỉ tay vào thấy bấm được */
+}
+
+/* 2. Chỉnh kích thước Logo */
+.my-logo {
+    width: 40px;               /* Độ rộng logo (tùy chỉnh to nhỏ ở đây) */
+    height: 40px;
+    object-fit: contain;       /* Đảm bảo ảnh không bị méo */
+    filter: drop-shadow(0 0 5px rgba(255, 85, 0, 0.5)); /* (Tùy chọn) Phát sáng màu cam nhẹ */
+}
+
+/* 3. Chỉnh phông chữ "Hybrid Music" */
+.brand-name {
+    font-size: 22px;           /* Cỡ chữ */
+    font-weight: 800;          /* Chữ đậm */
+    color: white;              /* Màu chữ trắng */
+    letter-spacing: 1px;       /* Giãn chữ ra xíu cho sang */
+    text-transform: uppercase; /* Viết hoa toàn bộ */
+}
+
+/* (Tùy chọn) Hiệu ứng khi di chuột vào Logo */
+.brand-logo-container:hover .my-logo {
+    transform: rotate(-10deg); /* Xoay nhẹ logo cho vui mắt */
+    transition: transform 0.3s;
+}
+.brand-logo-container:hover .brand-name {
+    color: #ff5500;            /* Đổi chữ sang màu cam khi hover */
+    transition: color 0.3s;
+}
+
+.search-bar {
+    padding: 8px 15px;
+    border-radius: 20px;
+    border: none;
+    width: 300px;
+    outline: none;
+    background: #333;
+    color: white;
+}
+
+.user-avatar {
+    width: 35px;           /* Chiều rộng ảnh */
+    height: 35px;          /* Chiều cao ảnh */
+    border-radius: 50%;    /* Bo tròn thành hình tròn */
+    object-fit: cover;     /* Cắt ảnh vừa khung, không bị méo */
+    margin-left: 10px;     /* Cách tên ra một chút */
+    border: 2px solid #ff6b00; /* (Tùy chọn) Viền màu cam cho nổi */
+    transition: transform 0.3s;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* Hiệu ứng khi di chuột vào */
+.user-profile:hover .user-avatar {
+    transform: scale(1.1); /* Phóng to nhẹ */
+}
+
+/* --- SIDEBAR --- */
+.sidebar {
+    grid-area: sidebar;
+    background-color: #121212;
+    padding: 20px 20px 20px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-right: 1px solid #333;
+    overflow-y: auto;
+}
+
+.playlist-item {
+    padding: 10px 15px;
+    cursor: pointer;
+    color: #b3b3b3;
+    border-radius: 4px;
+    font-weight: 600;
+    transition: 0.2s;
+    /* position: relative; */
+}
+
+.playlist-item:hover {
+    background-color: #282828;
+    color: white;
+}
+
+.playlist-item.active {
+    background-color: #282828;
+    color: white;
+    box-shadow: inset -4px 0 0 #ff6b00;
+}
+
+/* --- MAIN CONTENT --- */
+.main-content {
+    grid-area: main;
+    padding: 30px;
+    overflow-y: auto;
+    background: linear-gradient(to bottom, #1e1e1e, #121212);
+}
+
+/* Banner Trang Home */
+.hero-banner {
+    width: 100%;
+    height: 280px;
+    background: linear-gradient(135deg, #ff6b00, #ff9e42);
+    border-radius: 12px;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: white;
+    margin-bottom: 40px;
+    box-shadow: 0 10px 30px rgba(255, 107, 0, 0.2);
+}
+
+.hero-title {
+    font-size: 48px;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.hero-subtitle {
+    font-size: 18px;
+    opacity: 0.9;
+    margin-bottom: 25px;
+}
+
+.hero-btn {
+    padding: 12px 32px;
+    background: white;
+    color: white ;
+    border: none;
+    border-radius: 30px;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    width: fit-content;
+    transition: 0.3s;
+}
+
+.hero-btn:hover {
+    transform: scale(1.05);
+}
+
+/* Các thành phần thẻ nhạc (Card) */
+.section-header {
+    font-size: 22px;
+    color: white;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+}
+
+/* 1. Khung bao quanh để giữ vị trí nút bấm */
+.scroll-wrapper {
+    position: relative; /* Để nút absolute canh theo cái này */
+    width: 100%;
+}
+
+/* 2. Container chứa bài hát (Ẩn thanh cuộn nhưng vẫn cuộn được) */
+.horizontal-scroll-container {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;        /* Cho phép cuộn */
+    scroll-behavior: smooth; /* Trượt mượt mà */
+    padding-bottom: 20px; 
+    
+    /* Ẩn thanh cuộn trên các trình duyệt */
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+}
+.horizontal-scroll-container::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+}
+
+/* Định dạng thẻ bên trong khi ở chế độ cuộn ngang */
+.horizontal-scroll-container .music-card {
+    min-width: 200px;        /* QUAN TRỌNG: Chiều rộng cố định, không bị co lại */
+    width: 200px;
+    flex-shrink: 0;          /* Đảm bảo thẻ không bị bóp méo khi màn hình nhỏ */
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 24px;
+}
+
+.music-card {
+    background-color: #181818;
+    padding: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.music-card:hover {
+    background-color: #282828;
+    transform: translateY(-5px);
+}
+
+.card-img {
+    width: 100%;
+    aspect-ratio: 1/1;
+    background-color: #333;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    /* box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); */
+}
+
+.card-title {
+    color: white;
+    font-weight: 700;
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 5px;
+}
+
+.card-artist {
+    color: #b3b3b3;
+    font-size: 14px;
+}
+
+.scroll-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-100%); /* Căn giữa theo chiều dọc */
+    width: 40px;
+    height: 40px;
+    background-color: rgba(0, 0, 0, 0.7); /* Màu đen mờ */
+    color: white;
+    border: none;
+    border-radius: 50%; /* Hình tròn */
+    cursor: pointer;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* transition: all 0.2s; */
+}
+
+.scroll-btn:hover {
+    background-color: #333; /* Sáng hơn khi di chuột */
+    transform: translateY(-100%) scale(1.1);
+}
+
+/* Vị trí nút Trái/Phải */
+.scroll-btn.left { left: -15px; }
+.scroll-btn.right { right: -15px; }
+
+/* Nút tim nhỏ trên card */
+.title-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center; 
+    margin-top: 10px;
+    width: 100%;
+}
+
+.title-container .card-title {
+    margin :0;
+    line-height: 1.2;
+    padding-top: 2px;
+}
+
+.heart-btn {
+    background: transparent;
+    border: none;
+    color: #b3b3b3;
+    font-size: 18px;
+    cursor: pointer;
+    margin-left: 10px;
+    transition: transform 0.2s;
+}
+.heart-btn:hover {
+    transform: scale(1.2);
+    color: white;
+}
+
+.heart-btn.liked {
+    color: #ff5500; /* Màu cam chủ đạo */
+    font-weight: 900;
+    text-shadow: 0 0 10px rgba(255, 85, 0, 0.5); /* Thêm chút hiệu ứng phát sáng */
+}
+
+/* --- TRANG NGHỆ SĨ & LIST BÀI HÁT --- */
+.artist-header {
+    width: 100%;
+    height: 60vh;
+    /* aspect-ratio: 16/9; height: auto; */
+    position: relative;
+    background-size: cover;
+    background-position: center 20%; 
+    border-radius: 12px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-end;
+    padding: 30px;
+    overflow: hidden;
+}
+
+.artist-avatar {
+    width: 180px;       
+    height: 180px;      
+    border-radius: 50%; 
+    object-fit: cover;  
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5); 
+    border: 4px solid #121212; 
+    flex-shrink: 0; 
+}
+
+.artist-details{
+    color: white;
+    text-shadow: 0 0 1px rgba(255, 255, 255, 0.8), 0 0 3px rgba(255, 255, 255, 0.5), 0 0 6px rgba(255, 255, 255, 0.25);
+    /* text-shadow: 0 0 3px rgba(0,0,0,0.8); */
+}
+
+.artist-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.artist-play-btn {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background-color: #ff6b00; 
+    border: 2.5px solid #000000; 
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    /* transition: 0.2s; */
+}
+
+.artist-play-btn i {
+    font-size: 22px;
+    color: black; /* Icon bên trong cũng màu đen cho đồng bộ */
+    margin-left: 4px;
+}
+
+/* Hiệu ứng khi di chuột */
+.artist-play-btn:hover {
+    transform: scale(1.1);
+    background-color: #ff8533;
+    border-color: #1a1a1a; 
+}
+
+.artist-play-btn:active {
+    transform: scale(0.95);
+}
+
+.follow-btn {
+    background: #ff6b00;
+    border: 2px solid white;
+    color: white;
+    padding: 8px 20px;
+    border-radius: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 1px;
+    transition: 0.2s;
+}
+.follow-btn:hover { border-color: white; transform: scale(1.05); }
+
+
+/* Style cho List dọc (Playlist thường) */
+.song-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.05);
+    color: #b3b3b3;
+    cursor: pointer;
+    transition: 0.2s;
+    border: 1px solid transparent;
+}
+
+.song-box:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.song-box.active {
+    background-color: rgba(255, 107, 0, 0.15);
+    color: #ff6b00;
+    border-color: #ff6b00;
+}
+
+/* --- PLAYER BAR (THANH PHÁT NHẠC DƯỚI CÙNG) --- */
+.footer-player {
+    grid-area: footer;
+    background-color: #181818;
+    border-top: 1px solid #282828;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    color: #b3b3b3;
+    position: relative;
+}
+
+.player-left {
+    width: 20%;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-left: 10px;
+    overflow: hidden; 
+}
+
+.player-right {
+    width: 30%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 15px;
+    padding-right: 10px;
+}
+
+.player-center {
+    width: 40%;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.song-name-text {
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.artist-name-text {
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+.player-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 18px;
+    color: #b3b3b3;
+}
+
+.player-controls i:hover {
+    color: white;
+}
+
+.icon-active {
+    color: #ff6b00 !important;
+    opacity: 1;
+    text-shadow: 0 0 10px rgba(255, 107, 0, 0.4);
+}
+
+.btn-play-circle {
+    width: 40px;
+    height: 40px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-play-circle i {
+    font-size: 30px;
+    color: #ff6b00;
+    transition: 0.1s;
+    width: 40px;
+    text-align: center;
+}
+
+.btn-play-circle:hover i {
+    transform: scale(1.1);
+}
+
+.playback-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+}
+
+.volume-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100px;
+}
+
+.progress-bar {
+    flex-grow: 1;
+    height: 4px;
+    background-color: #4d4d4d;
+    border-radius: 2px;
+    cursor: pointer;
+    /* position: relative; */
+}
+
+.volume-bar {
+    flex-grow: 1;
+    height: 4px;
+    background-color: #4d4d4d;
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+.progress-fill {
+    width: 0%;
+    height: 100%;
+    background-color: #ff6b00;
+    border-radius: 2px;
+}
+
+.volume-fill {
+    width: 0%;
+    height: 100%;
+    background-color: #ff6b00;
+    border-radius: 2px;
+}
+
+#btn-player-heart {
+    color: #ffffff;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#btn-player-heart:hover {
+    color: #f7864e;
+    transform: scale(1.1);
+}
+
+#btn-player-heart.liked {
+    color: #ff6b00;
+    text-shadow: 0 0 5px #ff6b00, 0 0 15px #ff6b00;
+    transform: scale(1.2);
+}
+#btn-player-heart:active {
+    transform: scale(0.9);
+}
+
+.yt-player {
+    position: fixed;
+    z-index: 100; /* Nổi lên trên cùng */
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Hiệu ứng trượt mượt mà */
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    background: black;
+    overflow: hidden;
+}
+
+/* 1. Trạng thái ẨN (Khi nghe nhạc MP3) */
+.yt-player.hidden {
+    bottom: -300px; /* Giấu xuống đáy */
+    right: 20px;
+    width: 320px;
+    height: 180px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* 2. Trạng thái MINI (Khi đang lướt web khác) */
+.yt-player.mini {
+    bottom: 100px; /* Nằm góc phải, trên thanh player */
+    right: 20px;
+    width: 320px;
+    height: 180px;
+    border-radius: 12px;
+    border: 2px solid #333;
+}
+
+/* 3. Trạng thái FULL (Khi bấm vào xem) */
+.yt-player.full {
+    top: 60px; /* Cách header */
+    left: 240px; /* Cách sidebar */
+    width: calc(100% - 240px); /* Tràn màn hình nội dung */
+    height: calc(100% - 150px);
+    border-radius: 0;
+    border: none;
+}
+
+#youtube-floating-player {
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+}
+
+#youtube-floating-player.focus-hide {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* 1. Dành cho Chrome, Edge, Safari */
+::-webkit-scrollbar {
+    width: 6px; /* Độ rộng vừa phải */
+}
+
+/* 2. Màu nền của rãnh trượt (Màu đen tối để chìm vào nền) */
+::-webkit-scrollbar-track {
+    background: #121212; 
+}
+
+/* 3. Màu của thanh trượt (MÀU CAM) */
+::-webkit-scrollbar-thumb {
+    background: #ff5500; /* Đây là màu cam rực rỡ */
+    border-radius: 5px;   /* Bo tròn 2 đầu cho mềm mại */
+}
+
+/* 4. Hiệu ứng khi di chuột vào thanh trượt (Sáng lên xíu) */
+::-webkit-scrollbar-thumb:hover {
+    background: #ff7700; 
+}
+
+/* Fan cũng thích (Ảnh tròn) */
+.circle-img {
+    border-radius: 50% !important; /* Ghi đè style vuông cũ */
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+}
+.center-text {
+    text-align: center;
+}
+
+/* Khoảng cách giữa các phần */
+.section-heading {
+    margin-top: 40px; /* Cách xa phần trên một chút */
+    margin-bottom: 20px;
+    color: white;
+}
+
+.title-container .heart-btn { 
+    display: flex;
+    align-items: center;
+    height: 100%;
+    transform: translateX(10px);
+}
+
+.horizontal-scroll-container {
+    display: flex;           /* Xếp các thẻ nằm ngang */
+    gap: 20px;               /* Khoảng cách giữa các thẻ */
+    overflow-x: auto;        /* Cho phép cuộn ngang khi tràn */
+    overflow-y: hidden;      /* Ẩn cuộn dọc */
+    padding-bottom: 20px;    /* Khoảng hở dưới để thanh cuộn không che nội dung */
+    scroll-behavior: smooth; /* Cuộn mượt mà */
+}
+
+#current-playlist-title{
+    color: white;
+    font-size: 1.5em;
+    margin: 0 20px 20px 20px;
+}
+
+.text-limit-2-lines {
+    display: -webkit-box;
+    -webkit-line-clamp: 2; 
+    line-clamp: 2; 
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word; 
+    line-height: 1.4; 
+    margin-bottom: 4px;
+}
+
+.song-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0; /* Giúp text bên trong tự co lại thay vì đẩy khung */
+    padding-right: 10px; /* Cách icon tim ra một chút */
+}
+
+/* 3. Sửa class .song-name-text */
+.song-name-text {
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap; 
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+}
+
+
+
